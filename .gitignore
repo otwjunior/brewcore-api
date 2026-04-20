@@ -1,0 +1,35 @@
+# === Virtual Environment ===
+.venv/
+env/
+djangoenv/
+
+# === Python cache ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# === Django stuff ===
+*.sqlite3
+media/
+staticfiles/
+
+# === Environment variables ===
+.env
+.env.*
+
+# === Logs ===
+*.log
+
+# === IDEs ===
+.vscode/
+.idea/
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+
+# === Migrations safety (optional, keep usually NOT ignored in dev) ===
+# Uncomment only if you know what you're doing
+# */migrations/*
+# !*/migrations/__init__.py
