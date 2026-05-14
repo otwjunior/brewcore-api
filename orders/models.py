@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from products.models import Product
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 
 class Order(models.Model):
     ORDER_STATUS=[
@@ -40,11 +41,17 @@ class OrderItem(models.Model):
 
     ##automating  by overriding internal save and delete
     def save(self, *args, **kwargs):
+        #reject update after order is comppleted
+        if self.order.status == 'completed':
+            raise ValidationError("completer orders cannot be modified")
         super().save(*args, **kwargs)
         self.order.update_total()
+        
 
     def delete(self, *args, **kwargs):
         order=self.order
+        if self.order.status == 'completed':
+            raise ValidationError("completed order cannot be deleted")
         super().delete(*args, **kwargs)
         order.update_total()
 
