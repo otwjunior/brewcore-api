@@ -25,6 +25,17 @@ class Order(models.Model):
         
         self.total_price = total
         self.save()
+    def save(self, *args, **kwargs):
+        if self.pk:
+            old_order =  Order.objects.get(pk=self.pk)
+            old_status= old_order.status
+            new_status = self.status
+            if old_status in ['completed','cancelled']:
+                if old_status != new_status:
+                    raise ValidationError('invalid operation')
+        super().save(*args, **kwargs)
+
+
     def __str__(self):
         return f"Order #{self.id} - {self.status}"
 
@@ -41,9 +52,9 @@ class OrderItem(models.Model):
 
     ##automating  by overriding internal save and delete
     def save(self, *args, **kwargs):
-        #reject update after order is comppleted
+        #reject update after order is completed
         if self.order.status == 'completed':
-            raise ValidationError("completer orders cannot be modified")
+            raise ValidationError("completed orders cannot be modified")
         super().save(*args, **kwargs)
         self.order.update_total()
         
