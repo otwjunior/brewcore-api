@@ -24,7 +24,7 @@ class Order(models.Model):
             total += item.quantity * item.price_at_order_time
         
         self.total_price = total
-        self.save()
+        Order.objects.filter(pk=self.pk).update(total_price=total)
     def save(self, *args, **kwargs):
         if self.pk:
             old_order =  Order.objects.get(pk=self.pk)
