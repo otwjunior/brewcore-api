@@ -3,7 +3,7 @@ from django.conf import settings
 from products.models import Product
 from decimal import Decimal
 from django.core.exceptions import ValidationError
-
+from django.db import transaction # failed order should roll back
 class Order(models.Model):
     ORDER_STATUS=[
         ('pending', 'Pending'),
@@ -52,19 +52,21 @@ class OrderItem(models.Model):
 
     ##automating  by overriding internal save and delete
     def save(self, *args, **kwargs):
-        #reject update after order is completed
-        if self.order.status == 'completed':
-            raise ValidationError("completed orders cannot be modified")
-        super().save(*args, **kwargs)
-        self.order.update_total()
+        with transaction.atomic():#ensure total is computed or no order processed
+            #reject update after order is completed
+            if self.order.status in ['completed','cancelled']:
+                raise ValidationError("completed orders cannot be modified")
+            super().save(*args, **kwargs)
+            self.order.update_total()
         
 
     def delete(self, *args, **kwargs):
         order=self.order
-        if self.order.status == 'completed':
-            raise ValidationError("completed order cannot be deleted")
-        super().delete(*args, **kwargs)
-        order.update_total()
+        with transaction.atomic():
+            if self.order.status in['completed', 'cancelled']:
+                raise ValidationError("completed order cannot be deleted")
+            super().delete(*args, **kwargs)
+            order.update_total()
 
     def __str__(self):
         return f"Order {self.order.id} - {self.product.name}"
